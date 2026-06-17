@@ -1,0 +1,13 @@
+<h2>Delete Book</h2>
+<div class="alert alert-danger">
+    Are you sure you want to delete <strong>{{object.title}}</strong>?
+</div>
+<form method="POST">
+    {%csrf_token%}
+    <button type="submit" class="btn btn-danger">
+        Yes,Delete
+    </button>
+    <a href="{%url 'books:books_list'%}" class="btn btn-secondary">
+        Cancel
+    </a>
+</form>

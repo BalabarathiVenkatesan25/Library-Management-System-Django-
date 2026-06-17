@@ -1,0 +1,152 @@
+{%extends 'accounts/base.html'%} 
+{%block title%} Active Reservations {%endblock%} 
+{%block sidebar%} 
+{% if request.user.groups.first.name == "Member"%} 
+{%include 'accounts/sidebar_member.html'%} 
+{% elif request.user.groups.first.name == "Librarian"%} 
+{%include 'accounts/sidebar_librarian.html'%} 
+{%endif%}
+{%endblock%} 
+{%block main%}
+<div class="page-heading">
+  <h3>Active Reservations</h3>
+</div>
+<div class="page-content">
+  <div class="table-responsive">
+    <table id="active_reservation_table" class="table table-hover table-bordered align-middle">
+      <thead>
+    <tr>
+      <th>Member</th>
+      <th>Book</th>
+      <th>Reserved At</th>
+      <th>Expires At</th>
+      <th>Reservation_Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+    </table>
+  </div>
+  <div class="modal fade" id="reservationModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Issue Book</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+        </div>
+      <div class="modal-body" id="reservationModalBody">
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+{%endblock%} 
+{%block scripts%}
+<script>
+    $(document).ready(function(){
+        AjaxDatatableViewUtils.initialize_table(
+            $('#active_reservation_table'),
+            "{%url 'reservations:active_reservations_ajax' %}",
+            {
+                processing:true,
+                autoWidth:false,
+                full_row_select: false,
+                scrollX:true,
+            },
+            {}
+        );
+    });
+</script>
+<script>
+  $(document).on("click",".complete-btn",function(){
+    let url=$(this).data("url");
+    $.ajax({
+      url:url,
+      type:"GET",
+      success:function(response){
+        $("#reservationModalBody").html(response);
+        $("#reservationModal").modal("show");
+      }
+    });
+  });
+</script>
+<script>
+  $(document).on("submit","#completeReservationForm",function(e){
+    e.preventDefault();
+    let form=$(this);
+    let button=form.find("button[type='submit']");
+    button.prop("disabled",true).text("Issuing...");
+    $.ajax({
+      url:form.attr("action"),
+      type:"POST",
+      data:form.serialize(),
+      success:function(){
+        $("#reservationModal").modal("hide");
+        
+        Swal.fire({
+          icon:"success",
+          title:"Book Issued",
+          text:"Reservation completed successfully",
+          confirmButtonColor:"#198754"
+        }).then(()=>{
+            $("#active_reservation_table").DataTable().ajax.reload();
+        })
+      },
+      error:function(xhr){
+        button.prop("disabled",false).text("Issue Book");
+        $("#reservationModalBody").html(xhr.responseText);
+        Swal.fire({
+          icon:"error",
+          title:"Issue Failed",
+          text:"Pls check the form properly"
+        });
+      }
+    });
+  });
+</script>
+<script>
+  $(document).on("click",".cancel-btn",function(){
+    let url=$(this).data("url");
+
+    Swal.fire({
+          icon:"warning",
+          title:"Cancel Reservation?",
+          text:"Are you sure you want to cancel this reservation?",
+          showCancelButton:true,
+          confirmButtonColor:"#d33",
+          confirmButtonText:"Yes, Cancel"
+        }).then((result)=>{
+          if(result.isConfirmed){
+            $.ajax({
+              url:url,
+              type:"POST",
+              data:{
+                csrfmiddlewaretoken: "{{csrf_token}}"
+              },
+              success:function(){
+                
+                Swal.fire({
+                  icon:"success",
+                  title:"Cancelled",
+                  text:"Reservation cancelled successfully",
+                  confirmButtonColor:"#198754"
+                }).then(()=>{
+                  $("#active_reservation_table").DataTable().ajax.reload();
+                });
+              },
+              error:function(){
+                Swal.fire({
+                  icon:"error",
+                  title:"Cancel Failed",
+                  text:"Unable to cancel reservation"
+                });
+              }
+            });
+          }
+        });
+  });
+</script>
+{%endblock%}

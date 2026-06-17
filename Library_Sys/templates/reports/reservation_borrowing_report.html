@@ -1,0 +1,91 @@
+{%extends 'accounts/base.html'%}
+
+{%block title%}Reservations & Borrowings Report{%endblock%}
+
+{%block sidebar%}
+{%include 'accounts/sidebar_admin.html'%}
+{%endblock%}
+
+{%block main%}
+<div class="page-heading">
+    <h3>Reservations & Borrowings Report</h3>
+</div>
+<div class="page-content">
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <label  class="form-label">Start Date</label>
+                    <input type="date" name="start_date" class="form-control" value="{{request.GET.start_date}}">
+                </div>
+                <div class="col-md-4">
+                    <label  class="form-label">End Date</label>
+                    <input type="date" name="end_date" class="form-control" value="{{request.GET.end_date}}">
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>Reservations per day</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Total Reservations</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {%for item in reservations_per_day%}
+                    <tr>
+                        <td>{{item.day}}</td>
+                        <td>{{item.total}}</td>
+                    </tr>
+                    {%empty%}
+                    <tr>
+                        <td colspan="2">
+                            No data Available
+                        </td>
+                    </tr>
+                    {%endfor%}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5>Borrowings per day</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Total Borrowings</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {%for item in borrowings_per_day%}
+                    <tr>
+                        <td>{{item.day}}</td>
+                        <td>{{item.total}}</td>
+                    </tr>
+                    {%empty%}
+                    <tr>
+                        <td colspan="2">
+                            No data available
+                        </td>
+                    </tr>
+                    {%endfor%}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{%endblock%}

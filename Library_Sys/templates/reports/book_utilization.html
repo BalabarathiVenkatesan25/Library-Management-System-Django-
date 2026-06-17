@@ -1,0 +1,48 @@
+{%extends 'accounts/base.html'%}
+
+{%block title%}Book Utilization Report{%endblock%}
+
+{%block sidebar%}
+{%include 'accounts/sidebar_admin.html'%}
+{%endblock%}
+
+{%block main%}
+<div class="page-heading">
+    <h3>Book Utilization Report</h3>
+</div>
+<div class="page-content">
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="book_utilization_table" class="table table-hover table-bordered align-middle">
+                    <thead>
+                        <tr>
+                            <th>Book</th>
+                            <th>Total Copies</th>
+                            <th>Available Copies</th>
+                            <th>Used Copies</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{%endblock%}
+{%block scripts%}
+<script>
+    $(document).ready(function(){
+        AjaxDatatableViewUtils.initialize_table(
+            $("#book_utilization_table"),
+            "{%url 'reports:book_utilization_ajax' %}",
+            {
+                processing:true,
+                autoWidth:false,
+                full_row_select:false,
+                scrollX:true,
+            },
+            {}
+        );
+    });
+</script>
+{%endblock%}

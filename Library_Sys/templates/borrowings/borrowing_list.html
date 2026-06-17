@@ -1,0 +1,89 @@
+{%extends 'accounts/base.html'%} 
+{%block title%} Borrowings {%endblock%} 
+{%block sidebar%} 
+{% if request.user.groups.first.name == "Member"%} 
+{%include 'accounts/sidebar_member.html'%} 
+{% elif request.user.groups.first.name == "Librarian"%} 
+{%include 'accounts/sidebar_librarian.html'%} 
+{%endif%}
+{%endblock%} 
+{%block main%}
+<div class="page-heading">
+  <h3>Borrowings</h3>
+</div>
+<div class="page-content">
+  <div class="table-responsive">
+    <table id="borrowings_list" class="table table-hover table-bordered align-middle">
+      <thead>
+        <tr>
+            <th>Member</th>
+            <th>Book</th>
+            <th>Borrowed At</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    </table>
+  </div>
+</div>
+{%endblock%} 
+{%block scripts%}
+<script>
+    $(document).ready(function(){
+        AjaxDatatableViewUtils.initialize_table(
+            $('#borrowings_list'),
+            "{%url 'borrowings:borrowings_ajax' %}",
+            {
+                processing:true,
+                autoWidth:false,
+                full_row_select:false,
+                scrollX:true,
+            },
+            {}
+        );
+    });
+</script>
+<script>
+  $(document).on("click",".return-btn",function(){
+    let url=$(this).data("url");
+
+    Swal.fire({
+          icon:"warning",
+          title:"Return Book?",
+          text:"Are you sure you want to mark the book as return?",
+          showCancelButton:true,
+          confirmButtonColor:"#198754",
+          cancelButtonColor:"#d33",
+          confirmButtonText:"Yes, Book Retured"
+        }).then((result)=>{
+          if(result.isConfirmed){
+            $.ajax({
+              url:url,
+              type:"POST",
+              data:{
+                csrfmiddlewaretoken: "{{csrf_token}}"
+              },
+              success:function(response){
+                Swal.fire({
+                  icon:"success",
+                  title:"Returned",
+                  text:response.message,
+                  confirmButtonColor:"#198754"
+                }).then(()=>{
+                  $("#borrowings_list").DataTable().ajax.reload();
+                });
+              },
+              error:function(){
+                Swal.fire({
+                  icon:"error",
+                  title:"Return Failed",
+                  text:"Unable to return book"
+                });
+              }
+            });
+          }
+        });
+  });
+</script>
+{%endblock%}

@@ -1,0 +1,9 @@
+<form id="completeReservationForm" method="POST" action="{{request.path}}">
+    {%csrf_token%}
+    <div class="mb-3">
+    {{form.as_p}}
+    </div>
+    <button type="submit" class="btn btn-success">
+        Issue Book
+    </button>
+</form>

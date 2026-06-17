@@ -1,0 +1,55 @@
+<div class="page-heading mb-4">
+    <h3 class="mb-4">
+    Welcome, {{request.user.username}} 
+    ( 
+    {%for group in request.user.groups.all%} 
+    {{group.name}} 
+    {%endfor%} 
+    )
+    </h3>
+    <br>
+  <div class="page-content">
+    <div class="row justify-content-center g-4">
+      <div class="col-lg-3 col-md-6">
+        <div class="card shadow-sm h-100">
+          <div class="card-body text-center p-4">
+            <h5 class="mt-3 mb-3">To Add and View Books</h5>
+            <a href="{%url 'books:books_list' %}" class="btn btn-secondary btn-sm">
+              Click Here
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="card shadow-sm h-100">
+          <div class="card-body text-center p-4">
+            <h5 class="mt-3 mb-3">To View active Reservations</h5>
+            <a href="{%url 'reservations:active_reservations' %}" class="btn btn-secondary btn-sm">
+              Click Here
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="card shadow-sm h-100">
+          <div class="card-body text-center p-4">
+            <h5 class="mt-3 mb-3">To Handle Borrowings and Return Books</h5>
+            <a href="{%url 'borrowings:borrowings_list' %}" class="btn btn-secondary btn-sm">
+              Click Here
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="card shadow-sm h-100">
+          <div class="card-body text-center p-4">
+            <h5 class="mt-3 mb-3">To View Overdue Books</h5>
+            <a href="{%url 'borrowings:overdue_borrowings' %}" class="btn btn-secondary btn-sm">
+              Click Here
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

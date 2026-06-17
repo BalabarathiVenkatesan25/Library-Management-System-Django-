@@ -1,0 +1,37 @@
+{%extends 'accounts/base_accounts.html'%} {%block title%}Register{%endblock%}
+{%block content%}
+<h2 class="text-center mb-4">Register</h2>
+<form method="POST">
+    {%csrf_token%}
+
+    <div class="mb-3">{{form.username.label_tag}} {{form.username}} {{form.username.errors}}</div>
+
+    <div class="mb-3">{{form.email.label_tag}} {{form.email}} {{form.email.errors}}</div>
+
+    <div class="mb-3">
+        {{form.password1.label_tag}} {{form.password1}} {{form.password1.errors}}
+    </div>
+
+    <div class="mb-3">
+        {{form.password2.label_tag}} {{form.password2}} {{form.password2.errors}}
+    </div>
+
+    <div class="mb-3">{{form.role.label_tag}} {{form.role}} {{form.role.errors}}</div>
+
+    {%if form.non_field_errors%}
+        <div class="alert alert-danger">
+            {%for error in form.non_field_errors%} {{error}} {%endfor%}
+        </div>
+    {%endif%}
+
+    <div class="text-center">
+        <button type="submit" class="btn btn-primary w-50">Register</button>
+    </div>
+    
+</form>
+<hr />
+<p class="text-center">
+  Already have an account?
+  <a href="{%url 'login'%}"> Login </a>
+</p>
+{%endblock%}

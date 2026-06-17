@@ -1,0 +1,158 @@
+{%extends 'accounts/base.html'%} 
+{%block title%} Books {%endblock%} 
+{%block sidebar%} 
+{% if request.user.groups.first.name == "Member"%} 
+{%include 'accounts/sidebar_member.html'%} 
+{% elif request.user.groups.first.name == "Librarian"%} 
+{%include 'accounts/sidebar_librarian.html'%} 
+{%endif%}
+{%endblock%} 
+{%block main%}
+<div class="page-heading">
+  <h3>Books</h3>
+</div>
+<div class="page-content">
+  {%if can_manage_books %}
+  <button type="button" class="btn btn-success mb-3 add-btn" data-url="{%url 'books:book_create'%}">
+    Add Book
+  </button>
+  {%endif%}
+  <div class="table-responsive">
+    <table id="books_table" class="table table-hover table-bordered align-middle">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Author</th>
+          <th>Genre</th>
+          <th>ISBN No</th>
+          <th>Description</th>
+          <th>Availability</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+    </table>
+  </div>
+  <div class="modal fade" id="bookModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+        </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+</div>
+</div>
+{%endblock%} 
+{%block scripts%}
+<script>
+  $(document).ready(function () {
+    AjaxDatatableViewUtils.initialize_table(
+      $("#books_table"),
+      "{%url 'books:books_ajax'%}",
+      {
+        processing: true,
+        autoWidth: false,
+        full_row_select: false,
+        scrollX: true,
+      },
+      {},
+    );
+  });
+</script>
+<script>
+  $(document).on("click", ".view-btn, .update-btn, .add-btn", function () {
+    let url = $(this).data("url");
+    $.ajax({
+      url: url,
+      type: "GET",
+      success: function (response) {
+        $("#modalBody").html(response);
+        $("#bookModal").modal("show");
+      },
+    });
+  });
+</script>
+<script>
+  $(document).on("submit", "#bookForm", function (e) {
+    e.preventDefault();
+    let form = $(this);
+    let formData = new FormData(this);
+    $.ajax({
+      url: form.attr("action"),
+      type: form.attr("method"),
+      data: formData,
+      processData: false,
+      contentType: false,
+      success: function (response) {
+        $("#bookModal").modal("hide");
+        $("#books_table").DataTable().ajax.reload();
+      },
+    });
+  });
+</script>
+<script>
+  $(document).on("click",".delete-btn", function () {
+      let url = $(this).data("url");
+      Swal.fire({
+        title: "Are you sure?",
+        text: "Book will be deleted permanently!",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#d33",
+      }).then((result) => {
+        if (result.isConfirmed) {
+          $.ajax({
+            url: url,
+            type: "POST",
+            data: {
+              csrfmiddlewaretoken: "{{csrf_token}}"
+            },
+            success: function () {
+              $("#books_table").DataTable().ajax.reload();
+              Swal.fire("Deleted!", "Book deleted successfully.", "success");
+            }
+          });
+        }
+      });
+    });
+</script>
+<script>
+  $(document).on("click",".reserve-btn", function () {
+      let button=$(this);
+      let url = button.data("url");
+      button.prop("disabled",true).text("Processing...");
+      $.ajax({
+            url: url,
+            type: "POST",
+            data: {
+              csrfmiddlewaretoken: "{{csrf_token}}"
+            },
+            success: function () {
+              Swal.fire({
+                    title: "Reservation Successful",
+                    text: "Book reserved successfully",
+                    icon: "success",
+                    confirmButtonColor:"#198754"
+                }).then(()=>{
+                  $('#books_table').DataTable().ajax.reload();
+                });
+            },
+            error:function(xhr){
+              button.prop("disabled",false).text("Reserve");
+              let response=xhr.responseJSON;
+                Swal.fire({
+                    icon:"warning",
+                    title:"Already Reserved",
+                    text:response.message,
+                    confirmButtonColor:"#d33"
+                });
+            }
+      });
+    });
+</script>
+{%endblock%}

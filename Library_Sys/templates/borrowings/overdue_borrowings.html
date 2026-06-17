@@ -1,0 +1,43 @@
+{%extends 'accounts/base.html'%} 
+{%block title%} Overdue Books 
+{%endblock%} 
+{%block sidebar%}  
+{%include 'accounts/sidebar_librarian.html'%} 
+{%endblock%} 
+{%block main%}
+<div class="page-heading">
+  <h3>Overdue Books</h3>
+</div>
+<div class="page-content">
+  <div class="table-responsive">
+    <table id="overdue_borrowings_table" class="table table-hover table-bordered align-middle">
+      <thead>
+        <tr>
+            <th>Member</th>
+            <th>Book</th>
+            <th>Borrowed At</th>
+            <th>Due Date</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    </table>
+  </div>
+</div>
+{%endblock%} 
+{%block scripts%}
+<script>
+    $(document).ready(function(){
+        AjaxDatatableViewUtils.initialize_table(
+            $('#overdue_borrowings_table'),
+            "{%url 'borrowings:overdue_borrowings_ajax' %}",
+            {
+                processing:true,
+                autoWidth:false,
+                full_row_select:false,
+                scrollX:true,
+            },
+            {}
+        );
+    });
+</script>
+{%endblock%}

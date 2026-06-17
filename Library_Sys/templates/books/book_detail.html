@@ -1,0 +1,43 @@
+<div class="card p-3">
+    {%if book.cover_picture%}
+    <img src="{{book.cover_picture.url}}" width="200" class="mb-3">
+    {%endif%}
+    <p>
+        <strong>Title:</strong>
+        {{book.title}}
+    </p>
+    <p>
+        <strong>Author:</strong>
+        {{book.author}}
+    </p>
+    <p>
+        <strong>Genre:</strong>
+        {{book.genre}}
+    </p>
+    <p>
+        <strong>ISBN:</strong>
+        {{book.isbn}}
+    </p>
+    <p>
+        <strong>Description:</strong>
+        {{book.description}}
+    </p>
+    <p>
+        <strong>Total Copies:</strong>
+        {{book.total_copies}}
+    </p>
+    <p>
+        <strong>Available copies:</strong>
+        {{book.available_copies}}
+    </p>
+    {% if book.available_copies > 0 %}
+    <span class="badge bg-success">Available</span>
+    {%else%}
+    <span class="badge bg-danger">Out of Stock</span>
+    {%endif%}
+</div>
+<br>
+            <button type="button" class="btn btn-danger delete-btn" data-url="{reverse("books:book_delete",args=[obj.pk])}">
+                Delete
+            </button>
+<a href="{%url 'books:books_list'%}" class="btn btn-secondary">Back</a>
